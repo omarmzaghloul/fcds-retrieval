@@ -23,7 +23,8 @@ dist/
 htmlcov/
 
 # Generated local vector database
-data/qdrant/
+/database/qdrant/*
+!/database/qdrant/.gitignore
 
 # Local logs and OS files
 *.log
