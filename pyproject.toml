@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fcds-retrieval"
+version = "0.1.0"
+description = "Document retrieval service for the FCDS faculty AI assistant"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.100",
+    "google-genai>=1.40",
+    "pydantic>=2",
+    "pydantic-settings>=2",
+    "pymupdf>=1.24.4",
+    "qdrant-client>=1.10",
+    "sentence-transformers>=5.4",
+    "uvicorn",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["retrieval_app", "retrieval_app.*"]
