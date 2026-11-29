@@ -25,6 +25,7 @@ htmlcov/
 # Generated local vector database
 /database/qdrant/*
 !/database/qdrant/.gitkeep
+/database/courses.sqlite3
 
 # Local logs and OS files
 *.log
