@@ -1,4 +1,4 @@
-from retrieval_app.core.config import Settings
+from retrieval_app.core.config import Settings                  
 from retrieval_app.core.embeddings import EmbeddingModel
 from retrieval_app.core.vector_store import VectorStore
 from retrieval_app.ingestion.chunking import chunk_articles
