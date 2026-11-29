@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     qdrant_path: Path
     qdrant_collection: str 
     top_k: int 
+    database_path: Path
 
 def get_settings() -> Settings:
     return Settings()
