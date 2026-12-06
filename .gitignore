@@ -15,6 +15,13 @@ env/
 .env.*
 !.env.example
 
+# Downloaded local model weights and caches
+/models/
+*.gguf
+*.safetensors
+*.pth
+*.pt
+
 # Build and coverage output
 build/
 dist/
@@ -25,7 +32,6 @@ htmlcov/
 # Generated local vector database
 /database/qdrant/*
 !/database/qdrant/.gitkeep
-/database/courses.sqlite3
 
 # Local logs and OS files
 *.log
