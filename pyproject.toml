@@ -7,10 +7,12 @@ build-backend = "setuptools.build_meta"
 name = "fcds-retrieval"
 version = "0.1.0"
 description = "Document retrieval service for the FCDS faculty AI assistant"
+readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.100",
     "google-genai>=1.40",
+    "ollama>=0.4.7",
     "pydantic>=2",
     "pydantic-settings>=2",
     "pymupdf>=1.24.4",
