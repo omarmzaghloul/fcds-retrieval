@@ -1,58 +1,146 @@
 # FCDS AI Assistant Retrieval Service
 
-The FCDS AI Assistant helps students find information in the faculty's academic regulations. This repository provides the retrieval component. It indexes the regulations in local Qdrant and returns matching articles, source PDF page indices (starting at 0), and similarity scores through `POST /retrieve`.
+This service provides two APIs for the Faculty of Computer and Data Science:
 
-## Run locally
+- `POST /retrieve` searches the faculty regulations indexed in a local Qdrant database.
+- `POST /courses/prerequisites` looks up a course and its prerequisites in SQLite. Qwen identifies the course; prerequisite records come directly from the database.
 
-You'll need Git and Python 3.10 or newer. Run these commands from the repository root after cloning.
+The service runs locally. It does not include model weights in the repository: Ollama downloads the configured Qwen model, and Sentence Transformers downloads the configured embedding model on first use.
 
-### 1. Clone the repository
+## Requirements
+
+- Git
+- Python 3.10 or newer
+- [Ollama](https://ollama.com/download), running locally
+- Enough disk space and network access for the Qwen and embedding models
+
+After installing Ollama, download the configured course model:
+
+```sh
+ollama pull qwen2.5:3b
+```
+
+Keep Ollama running while using the course prerequisite endpoint. On systems where Ollama is not started automatically, start it in a separate terminal with `ollama serve`.
+
+## Install
+
+Clone the repository and enter its directory:
 
 ```sh
 git clone https://github.com/omarmzaghloul/fcds-retrieval.git
 cd fcds-retrieval
 ```
 
-### 2. Set up Python and copy the configuration
+Create a virtual environment, install the project, and copy the example configuration.
 
-**Windows (PowerShell)**
+**Windows (PowerShell):**
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e .
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -e .
 Copy-Item .env.example .env
 ```
 
-**macOS or Linux**
+**macOS or Linux:**
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -e .
 cp .env.example .env
 ```
 
-### 3. Build the search index
+The checked-in `database/courses.sqlite3` is ready to use for course prerequisites. To rebuild or seed it from the SQL files, run this after creating `.env`:
+
+```sh
+python -m retrieval_app.sql_ingestion.cli
+```
+
+## Build the regulation search index
+
+Build the local Qdrant index before starting the API:
 
 ```sh
 python -m retrieval_app.ingestion.cli
 ```
 
-The bundled `data/fcds.md` works with the default configuration. A Gemini API key is only needed to transcribe the PDF if the Markdown file is missing. The embedding model downloads on first use if it isn't cached.
+The repository includes `data/fcds.md`, so a Gemini API key is not needed for the default setup. A Gemini key is only needed if the Markdown source is missing and must be transcribed from the PDF. The embedding model specified by `EMBEDDING_MODEL` is downloaded on first use; indexing may take several minutes.
 
-### 4. Start and try the API
+## Run the API
 
-```sh
-python -m uvicorn retrieval_app.main:app
+From the repository root, start the development server:
+
+**Windows (PowerShell):**
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn retrieval_app.main:app --reload
 ```
 
-Open [the API docs](http://127.0.0.1:8000/docs), expand `POST /retrieve`, and select **Try it out**. Use this request body and select **Execute**.
-
-### Optional SQLite course catalog
-
-To initialize or seed the course database, run:
+**macOS or Linux** (with the virtual environment activated):
 
 ```sh
-python -m retrieval_app.sql_ingestion.cli --db-path database/courses.sqlite3
+python -m uvicorn retrieval_app.main:app --reload
+```
+
+Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) to try the endpoints.
+
+### Course prerequisites
+
+`POST /courses/prerequisites`
+
+```json
+{
+  "query": "What are the prerequisites for Computer Vision?"
+}
+```
+
+The response contains the matched course and the records stored in SQLite:
+
+```json
+{
+  "status": "answered",
+  "course": {
+    "course_code": "02-24-03305",
+    "course_name": "Computer Vision"
+  },
+  "prerequisites": [
+    {
+      "course_code": "02-24-00109",
+      "course_name": "Introduction to Artificial Intelligence"
+    }
+  ]
+}
+```
+
+If no prerequisites are recorded, `prerequisites` is an empty array.
+
+### Regulations search
+
+`POST /retrieve` accepts a question and an optional result count:
+
+```json
+{
+  "query": "What are the graduation requirements?",
+  "top_k": 3
+}
+```
+
+## Configuration
+
+Copy `.env.example` to `.env` and adjust values as needed. `.env` is ignored by Git; do not commit secrets. Paths in the example use forward slashes and work on Windows, macOS, and Linux.
+
+Important settings:
+
+- `OLLAMA_HOST` and `OLLAMA_MODEL`: local Ollama server and course model.
+- `EMBEDDING_MODEL`: Sentence Transformers model used for regulation search.
+- `QDRANT_PATH` and `QDRANT_COLLECTION`: local vector index location and collection.
+- `DATABASE_PATH`: course catalog SQLite file.
+- `GEMINI_API_KEY`: only required when the Markdown regulations source must be generated from the PDF.
+
+## Run tests
+
+```sh
+python -m unittest discover -s tests -v
 ```
