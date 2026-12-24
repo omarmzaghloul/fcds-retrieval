@@ -4,6 +4,7 @@ This service provides two APIs for the Faculty of Computer and Data Science:
 
 - `POST /retrieve` searches the faculty regulations indexed in a local Qdrant database.
 - `POST /courses/prerequisites` looks up a course and its prerequisites in SQLite. Qwen identifies the course; prerequisite records come directly from the database.
+- `POST /courses/prerequisites/nollm` looks up a course by its exact code in SQLite without calling an LLM.
 
 The service runs locally. It does not include model weights in the repository: Ollama downloads the configured Qwen model, and Sentence Transformers downloads the configured embedding model on first use.
 
@@ -115,6 +116,18 @@ The response contains the matched course and the records stored in SQLite:
 ```
 
 If no prerequisites are recorded, `prerequisites` is an empty array.
+
+For a direct database lookup that does not use Qwen, send the exact course code:
+
+`POST /courses/prerequisites/nollm`
+
+```json
+{
+  "course_code": "02-24-01405"
+}
+```
+
+This returns the course and its prerequisites in one database query. For example, `02-24-01405` is Social Data Analytics, with four prerequisites. A known course with no prerequisites returns an empty list; an unknown code returns HTTP 404. Other useful test codes include `02-24-03305` (one prerequisite) and `02-00-00001` (no prerequisites).
 
 ### Regulations search
 

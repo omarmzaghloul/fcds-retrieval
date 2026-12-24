@@ -15,6 +15,16 @@ from retrieval_app.course_retrieval.llm import CourseLLM
 from retrieval_app.course_retrieval.repository import CourseRepository
 from retrieval_app.course_retrieval.service import CourseService
 
+from retrieval_app.course_retrieval_nollm.repository import (
+    CoursePrerequisiteRepository,
+)
+from retrieval_app.course_retrieval_nollm.router import (
+    router as course_nollm_router,
+)
+from retrieval_app.course_retrieval_nollm.service import (
+    CoursePrerequisiteService,
+)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
@@ -61,6 +71,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             llm=course_llm,
         )
 
+        app.state.course_prerequisite_nollm_service = (
+            CoursePrerequisiteService(
+                CoursePrerequisiteRepository(settings.database_path),
+            )
+        )
+
         yield
 
     finally:
@@ -74,3 +90,4 @@ app = FastAPI(
 
 app.include_router(retrieval_router)
 app.include_router(course_router)
+app.include_router(course_nollm_router)
